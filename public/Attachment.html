@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Accessible File Attachment component made with Svelte 5</title>
+    <link rel="shortcut icon" href="#">
+</head>
+
+<body>
+
+    <form>
+
+        <h1>Accessible File Attachment component made with Svelte 5</h1>
+
+        <attachment
+            data-api="https://10.0.1.221:8043/api/v1/files"
+        >
+            <input type="hidden" value="">
+        </attachment>
+
+        <message></message>
+
+    </form>
+
+    <pre><code>&lt;attachment
+    data-api
+&gt;
+    &lt;input type=&quot;hidden&quot;&gt;
+&lt;/attachment&gt;
+
+extension: doc|docx|ics|jpg|jpeg|pdf|png|xls|xlsx,
+MAXFILESIZE: 8388608,
+MAXFILES: 3
+
+files: [
+    {
+        DocumentCode: string;
+        ext: string;
+        filename: string;
+        limit: number;
+        message: string;
+        mtime: string;
+        size: number;
+        status: number;
+        success: boolean;
+        url: string;
+    }
+]
+</code></pre>
+
+    <script type="module">
+    import "../src/assets/Attachment.scss";
+    import "../src/Attachment";
+    </script>
+
+</body>
+
+</html>
