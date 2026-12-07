@@ -13,7 +13,6 @@ export type TDocumentFile = {
 };
 
 document.querySelectorAll<HTMLElement>('attachment').forEach((ele, i) => {
-    console.log('%cInitializing Attachment...', 'background-color:green', i, ele);
 
     const name = ele.dataset.name ||  'attachment_' + i;
 
@@ -22,7 +21,6 @@ document.querySelectorAll<HTMLElement>('attachment').forEach((ele, i) => {
     } else {
         ele.field = ele.querySelector('input[type=hidden]');
     }
-    console.log('%cele.field', 'background-color:purple', ele.field);
 
     let files: TDocumentFile[] = [];
 
@@ -33,7 +31,6 @@ document.querySelectorAll<HTMLElement>('attachment').forEach((ele, i) => {
             console.warn(`input id="${ele.dataset.field}" delta invalid, files = []`);
         }
     }
-    console.log('%cfiles', 'background-color:purple', files);
 
     window[name] = mount(Attachment, {
         target: ele,
@@ -42,13 +39,10 @@ document.querySelectorAll<HTMLElement>('attachment').forEach((ele, i) => {
             files,
             message,
             onUpdate: function(value: string) {
-                console.log('%conUpdate', 'background-color:green', value);
                 if (ele.field) {
                     ele.field.value = encodeURIComponent(value);
                 }
             },
         }
     });
-
-    console.log('%cwindow[%s]', 'background-color:purple', name, window[name].componentName);
 });

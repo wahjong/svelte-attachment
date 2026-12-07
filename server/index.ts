@@ -1,7 +1,3 @@
-/**
- * How to upload Image in Node JS and Handle File Size, Type with Multer
- * https://www.jsmount.com/upload-image-in-node-js-with-multer/
- */
 import cors from 'cors';
 import https from 'node:https';
 import compression from 'compression';
@@ -29,7 +25,6 @@ type TFile = {
 
 function getLocalIp() {
     for (let interfaces of Object.values(os.networkInterfaces())) {
-        console.log('\x1b[41m%s\x1b[0m', '32:interfaces', interfaces);
         if (!interfaces) continue;
         for (let int of interfaces) {
             if (int.address.startsWith('10.') ||
@@ -56,17 +51,12 @@ app.use(express.static(path.join('../')));
 
 const storage = multer.diskStorage({
     destination: function(req, file, cb) {
-        console.log('\x1b[42m%s\x1b[0m', `61:destination:req.body:`, req.body);
         const { directory } = req.body;
         const path = `uploads${directory}`;
-        console.log('\x1b[45m%s\x1b[0m', `64:path:`, path);
         cb(null, path);
     },
     filename: function(req, file, cb) {
-        console.log('\x1b[42m%s\x1b[0m', `68:filename:req.body:`, req.body);
-        console.log('\x1b[45m%s\x1b[0m', `69:file:`, file);
         const filename = Buffer.from(file.originalname, 'latin1').toString('utf8');
-        console.log('\x1b[45m%s\x1b[0m', `71:filename:`, filename);
         cb(null, filename);
     }
 });
@@ -86,26 +76,19 @@ const lStat = util.promisify(fs.lstat)
 const rename = util.promisify(fs.rename)
 
 const createDirectory = async (path: string) => {
-    console.log('\x1b[42m%s\x1b[0m', `92:createDirectory:`, path);
     await makeDir(path);
     return { code: 'SUCCESS' };
 }
 
 const getFileFolder = async (route: string, req: any, res: any) => {
-    console.log('\x1b[42m%s\x1b[0m', '98:getFileFolder', route, req, res);
 
     const filenames = await readDir(route);
-    console.log('\x1b[45m%s\x1b[0m', '101:filenames', filenames);
-    console.log('\x1b[45m%s\x1b[0m', '102:req.headers', req.headers);
 
     const response: Array<TFile> = [];
 
     for (const [i, filename] of filenames.entries()) {
-        // Calling lstat method to give the
-        // stats object for every directory
         const stats = await lStat(`${route}/${filename}`);
         const extension = path.extname(filename);
-        console.log('\x1b[45m%s\x1b[0m', '111:stats', stats);
 
         response.push({
             filename: filename,
@@ -118,25 +101,19 @@ const getFileFolder = async (route: string, req: any, res: any) => {
 
     }
 
-    console.log('\x1b[46m%s\x1b[0m', '124:response', response);
-
     return response;
 }
 
 function deleteFile(directory: string, file: string) {
-    console.log('\x1b[42m%s\x1b[0m', '130:deleteFile', directory, file);
 
     let json = {};
 
     try {
-        console.log('\x1b[45m%s\x1b[0m', '135:file', file);
         const fullpath = `uploads/${directory}${file}`;
 
         if (fs.lstatSync(fullpath).isDirectory()) {
-            console.log('\x1b[45m%s\x1b[0m', `139:${file} directory remove`);
             fs.rmdirSync(fullpath);
         } else {
-            console.log('\x1b[45m%s\x1b[0m', `123: ${file} file delete`);
             fs.unlinkSync(fullpath);
         }
 
@@ -147,14 +124,10 @@ function deleteFile(directory: string, file: string) {
         console.error(err);
         json = { file, code: 300, message: `${err.code}` };
     }
-
-    console.log('\x1b[46m%s\x1b[0m', '154:json', json);
     return json;
 }
 
 app.get('/api/', function(req, res) {
-    console.log('\x1b[42m%s\x1b[0m', '158:Get /api/');
-    console.log('\x1b[45m%s\x1b[0m', '159:req.query', req.query);
 
     res.status(200);
 
@@ -162,17 +135,14 @@ app.get('/api/', function(req, res) {
         if (error) {
             console.error(error);
         }
-        console.log('\x1b[46m%s\x1b[0m', '167:data', data);
         res.send(data);
     });
 
 });
 
-// Retrieve files
 app.get(
     '/api/v1/files/*folder',
     async (req, res) => {
-        console.log('\x1b[42m%s\x1b[0m', '179:Retrieve files: /api/v1/files/', req.params.folder);
 
         let result =
             await getFileFolder(
@@ -191,14 +161,10 @@ app.post(
     '/api/v1/dir',
     parsedata.array('upfiles'),
     async (req, res) => {
-        console.log('\x1b[42m%s\x1b[0m', '202:Create directory:/api/v1/dir');
-        console.log('\x1b[45m%s\x1b[0m', '203:req.body', req.body);
         const { directory } = req.body;
-        console.log('\x1b[45m%s\x1b[0m', '205:directory', directory);
         let response =
             await createDirectory(`uploads${directory}`)
             .catch(err => {
-                console.log('\x1b[41m%s\x1b[0m', `209:Error ${err.code} ${err.errno}`);
                 res.send({ code: err.code });
             });
 
@@ -210,14 +176,10 @@ const upload = multer({
     storage: storage,
 });
 
-// Add file
 app.post(
     '/api/v1/files',
     upload.array('upfiles', MAXFILES),
     async (req: any, res: any) => {
-        console.log('\x1b[42m%s\x1b[0m', '227:/upload successfully');
-        console.log('\x1b[45m%s\x1b[0m', '228:req.body', req.body);
-        console.log('\x1b[45m%s\x1b[0m', '229:req.files', req.files);
 
         if (!req.files || !Array.isArray(req.files)) {
             return res.status(400).send('No files uploaded');
@@ -226,10 +188,9 @@ app.post(
         const files:Array<TFile> = [];
 
         req.files.forEach(function(file: Express.Multer.File) {
-            console.log('\x1b[45m%s\x1b[0m', '238:file', file);
 
             if (!(mimetypes.indexOf(file.mimetype) != -1) ||
-                !extension.test(file.filename.toLowerCase())) { // validate format
+                !extension.test(file.filename.toLowerCase())) {
 
                 try {
                     fs.unlinkSync(file.path);
@@ -245,7 +206,7 @@ app.post(
                     success: false
                 });
 
-            } else if (file.size > MAXFILESIZE) { // limit file size
+            } else if (file.size > MAXFILESIZE) {
 
                 try {
                     fs.unlinkSync(file.path);
@@ -280,7 +241,6 @@ app.post(
         res.send({ body: req.body, files });
 
     }, (error: multer.MulterError, req: any, res: any, next: any) => {
-        console.log('\x1b[41m%s\x1b[0m', '292:/upload found error', error.name, error.code);
         res.status(500);
 
         if (error.code == 'LIMIT_UNEXPECTED_FILE') {
@@ -291,16 +251,12 @@ app.post(
     }
 );
 
-// Delete file
 app.delete(
     `/api/v1/files`,
     parsedata.array('upfiles'),
     function(req, res, next) {
-        console.log('\x1b[42m%s\x1b[0m', '310:Delete files: /api/v1/files');
-        console.log('\x1b[45m%s\x1b[0m', '311:req.body', req.body);
 
         const { directory, filename } = req.body;
-        console.log('\x1b[45m%s\x1b[0m', '314:directory, filename', directory, filename);
 
         const response = {
             files: []
@@ -316,19 +272,14 @@ app.delete(
             response.files.push(json);
         }
 
-        console.log('\x1b[46m%s\x1b[0m', '330:response', response);
-
         res.send(response);
     }
 );
 
-// Rename file
 app.put(
     '/api/v1/file',
     parsedata.array(),
     async (req, res, next) => {
-        console.log('343:Rename files: /api/v1/file');
-        console.log('344:req.body', req.body);
 
         const { directory, filename, newfilename } = req.body;
 
@@ -338,7 +289,6 @@ app.put(
                 `uploads${directory}${newfilename}`
             )
             .catch(err => {
-                console.log(`354:Error occurs ${err.code} ${err.errno}`);
                 res.send({ code: err.code });
             });
 
@@ -348,5 +298,4 @@ app.put(
 
 const httpsServer = https.createServer(credentials, app)
     .listen(8043, eth1, () => {
-        console.log('HTTPS server starting', httpsServer.address())
     });

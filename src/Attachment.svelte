@@ -33,7 +33,6 @@ let highlight = $state(false);
 let form: HTMLFormElement;
 
 function uploadHandler(event: MouseEvent) {
-    console.log('%cuploadHandler', 'background-color:green', this, event);
     form = document.createElement('form');
     let input = document.createElement('input');
     input.type = 'file';
@@ -73,15 +72,11 @@ type TUploadResponse = {
 };
 
 async function uploadFile(files: FileList) {
-    console.log('%casync uploadFile', 'background-color:green', files);
 
     const upfiles = files || this['upfiles'].files;
-    console.log('%cupfiles', 'background-color:purple', upfiles);
-    console.log('%cattachments', 'background-color:purple', $state.snapshot(attachments));
 
     const checkedfiles: File[] = [];
     let totalsize = attachments.reduce((total, item) => total + item.size, 0);
-    console.log('%ctotalsize', 'background-color:purple', totalsize);
 
     if (attachments.length + upfiles.length > MAXFILES) {
         message.push(
@@ -90,18 +85,14 @@ async function uploadFile(files: FileList) {
                 MAXFILES
             )
         );
-        console.log('%cchecking document.body.removeChild form?', 'background-color:purple', form);
         form ? document.body.removeChild(form) : null;
         message.open();
         return;
     }
 
-    console.log('%cChecking %s files...', 'background-color:purple', upfiles.length);
-
     for (let i = 0; i < upfiles.length; i++) {
 
         let file = upfiles[i];
-        console.log('%cfile', 'background-color:purple', file);
 
         if (file['size'] > MAXFILESIZE) {
             message.push(
@@ -115,7 +106,6 @@ async function uploadFile(files: FileList) {
         else if (!(mimetypes.indexOf(file.type) !== -1)
             || !extension.test(file['name'].toLowerCase())
             ) { // validate format
-            console.log('%cinvalid_attachment_format', 'background-color:brown', file['name']);
             message.push(
                 stringFormat(
                     'invalid_attachment_format',
@@ -144,20 +134,14 @@ async function uploadFile(files: FileList) {
             totalsize += file.size;
         }
     }
-    console.log('%ctotalsize', 'background-color:purple', totalsize);
 
     if (!checkedfiles.length) {
-        console.log('checking document.body.removeChild form?', form);
         form ? document.body.removeChild(form) : null;
         message.open();
         return;
     }
 
-    console.log('%cUploading files...', 'background-color:purple', checkedfiles);
-
     for (let i = 0; i < checkedfiles.length; i++) {
-
-        console.log('%ccheckedfiles[%s]', 'background-color:purple', i, checkedfiles[i]);
 
         (function(i, upfile) {
 
@@ -174,7 +158,6 @@ async function uploadFile(files: FileList) {
                 type: upfile.type,
                 xhr: xhr
             });
-            console.log('%cattachments', 'background-color:purple', $state.snapshot(attachments));
 
             let index = attachments.length - 1;
 
@@ -182,28 +165,21 @@ async function uploadFile(files: FileList) {
             xhr.setRequestHeader('enctype', 'multipart/form-data');
 
             xhr.upload.onprogress = function(event) {
-                console.log(i, 'xhr.upload.onprogress', event);
                 attachments[index].percent = Math.ceil((event.loaded / event.total) * 100);
-                console.log('%cattachments[%s].percent', 'background-color:purple', index, attachments[index].percent);
             }
 
             xhr.onabort = function(event){
-                console.log(index, 'upload aborted', event);
                 attachments.splice(index, 1);
                 onUpdate(JSON.stringify(attachments, null, 0));
             }
 
             xhr.onload = (event) => {
-                console.log(i, 'File.xhr.onload', xhr.status, event);
 
                 const response: TUploadResponse = JSON.parse(xhr.responseText);
-                console.log('%cresponse', 'background-color:purple', i, response);
 
                 if (xhr.status === 200) {
 
                     response.files.forEach(function(file: TResponseFile) {
-
-                        console.log('%cfile', 'background-color:purple', i, file);
 
                         if (file.status == 200) {
                             attachments[index]['DocumentCode'] = file.DocumentCode;
@@ -246,14 +222,10 @@ async function uploadFile(files: FileList) {
 
         }(i, checkedfiles[i]));
     }
-
-    console.log('%cchecking document.body.removeChild form?', 'background-color:purple', form);
     form ? document.body.removeChild(form) : null;
 }
 
 async function deleteFile(event: MouseEvent, i) {
-    console.log('%cdeleteFile', 'background-color:green', event, i);
-    console.log('attachments[%s]', i, attachments[i].percent, attachments[i].xhr);
     if (attachments[i].percent < 100 && attachments[i].xhr) {
         attachments[i].xhr.abort();
         return;
@@ -269,7 +241,6 @@ function preventDefaults (event) {
 }
 
 function handleDrop(event: DragEvent) {
-    console.log('%chandleDrop', 'background-color:green', event);
 
     const dt = event.dataTransfer;
 
@@ -279,7 +250,6 @@ function handleDrop(event: DragEvent) {
 }
 
 onMount(() => {
-    console.log('%cAttachment.onMount', 'background-color:green');
 
     if (dropArea) {
 
@@ -303,9 +273,6 @@ onMount(() => {
 });
 
 </script>
-
-<!-- Attachment.svelte -->
-<!-- attachments: {JSON.stringify(attachments)}, -->
 
 <div
     bind:this={dropArea}
