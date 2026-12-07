@@ -2,5 +2,6 @@ node_modules
 html
 package-lock.json
 stats.html
+uploads
 *.crt
 *.key
